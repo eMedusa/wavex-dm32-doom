@@ -11,6 +11,8 @@
 #include "../src/dstar.h"
 #include "../src/fsk4.h"
 static int fails;
+/* This end-pattern test does not exercise inbox delivery; satisfy D-STAR's optional weak hook. */
+void inbox_add(int type, const char *from, const char *text) { (void)type; (void)from; (void)text; }
 #define CHECK(c, m) do { if (!(c)) { printf("FAIL %s\n", m); fails++; } else printf("ok   %s\n", m); } while (0)
 int voice_room(void) { return 1; }
 void voice_idle_check(void) {}

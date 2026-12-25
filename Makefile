@@ -94,7 +94,7 @@ test: sim
 	# EA7JRS (PR #107): AX.25 S and U frames (15 bytes: SABM, UA, RR, DISC) through AX.25, FX.25 and IL2P
 	gcc -O2 -Wall -Wextra -Isrc -o build/ax25_short_test tests/ax25_short_test.c $(APRS_TEST)
 	./build/ax25_short_test
-	gcc -O2 -Wall -Wextra -Wno-unused-parameter -Isrc -o build/aprs_core_test tests/aprs_core_test.c src/aprs.c src/gps.c src/geo.c src/fmath.c $(APRS_TEST) -lm
+	gcc -O2 -Wall -Wextra -Wno-unused-parameter -Isrc -o build/aprs_core_test tests/aprs_core_test.c src/aprs.c src/gps.c src/geo.c src/fmath.c src/inbox.c $(APRS_TEST) -lm
 	./build/aprs_core_test
 	gcc -O2 -Wall -Wextra -Wno-unused-parameter -Isrc -o build/ysf_gps_test tests/ysf_gps_test.c src/ysf_gps.c $(APRS_TEST) -lm
 	./build/ysf_gps_test

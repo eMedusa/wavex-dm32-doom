@@ -73,6 +73,8 @@ tnccd: | build
 # The tests that run on the PC (the ones that need other projects' reference code are not here)
 test: sim
 	python3 -m unittest discover -s tests -p 'doom_serial_protocol_test.py'
+	gcc -O2 -Wall -Wextra -Isrc/doom -o build/doom_serial_proto_test tests/doom_serial_proto_test.c src/doom/doom_serial_proto.c
+	./build/doom_serial_proto_test
 	# 1.8 (#241): dual watch looks, the tone finder's channel, squelch per side; a waypoint at latitude -0.00001
 	sh tests/sides241_test.sh
 	# 1.8 test10 (wavex-uv32 #203): what the radio may send by itself on a DMR channel

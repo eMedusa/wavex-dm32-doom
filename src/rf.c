@@ -18,12 +18,22 @@
 #define AIR_LO		108000000u
 #define AIR_HI		136000000u
 
+#ifdef RF_TEST
+/* Host tests replace the target MMIO registers with ordinary test storage. */
+extern volatile uint32_t rf_test_dac_regs[5];
+#define DAC_PD		rf_test_dac_regs[0]
+#define DAC_PD_MODE	rf_test_dac_regs[1]
+#define DAC_A		rf_test_dac_regs[2]
+#define DAC_B		rf_test_dac_regs[3]
+#define DAC_C		rf_test_dac_regs[4]
+#else
 #define DAC		0x140F0000u
 #define DAC_PD		REG(DAC + 0x00)
 #define DAC_PD_MODE	REG(DAC + 0x04)
 #define DAC_A		REG(DAC + 0x08)
 #define DAC_B		REG(DAC + 0x0C)
 #define DAC_C		REG(DAC + 0x10)
+#endif
 
 typedef struct { uint8_t r; uint16_t v; } rv_t;
 

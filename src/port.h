@@ -8,7 +8,7 @@
 // answers only after the line has been quiet a few ms (both ends sending at once can latch the pad).
 #pragma once
 #include <stdint.h>
-enum { PORT_PC, PORT_HOTSPOT, PORT_KISS, PORT_CAT, PORT_NMEA, PORT_NET, PORT_N };	// NET: PPP, the radio at 10.73.0.1 (net.h)	// NMEA: the GPS sentences out (maps, APRS programs)	// CAT: Kenwood TS-2000 style commands (hamlib, flrig)
+enum { PORT_PC, PORT_HOTSPOT, PORT_KISS, PORT_CAT, PORT_NMEA, PORT_NET, PORT_DOOM, PORT_N };	// NET: PPP, the radio at 10.73.0.1 (net.h)	// NMEA: the GPS sentences out (maps, APRS programs)	// CAT: Kenwood TS-2000 style commands (hamlib, flrig)
 extern const char *const port_names[PORT_N];
 void port_init(void);
 void port_poll(void);			// every main loop pass
@@ -21,7 +21,10 @@ void port_write(const uint8_t *p, int n);	// waits for a quiet line, then sends
 void port_kiss_ax25(const uint8_t *frame, int n);	// a heard APRS frame (address field on), KISS mode only
 uint32_t port_rx_count(void);
 uint32_t port_frames_ok(void);		// 1.1.2: PC frames taken
-uint32_t port_errors(void);		// 1.1.2: frames with a bad checksum, and line errors (overrun, framing, break)
+uint32_t port_errors(void);
+/* Asynchronous, single-outstanding WAD read. Requests are serviced by port_poll(). */
+int doom_wad_request(uint8_t wad_id, uint32_t offset, uint16_t length);
+int doom_wad_take(uint8_t *out, unsigned capacity);		// 1.1.2: frames with a bad checksum, and line errors (overrun, framing, break)
 // the boot screen in the data flash: "WXBI", width, height, then RGB565 rows (low byte first)
 #define BOOT_IMG_ADDR 0x720000u
 int boot_screen(void);

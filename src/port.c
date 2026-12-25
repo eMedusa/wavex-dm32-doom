@@ -538,7 +538,7 @@ void port_poll(void)
 				doom_wait_started = board_ticks();
 			}
 		}
-		if (doom_waiting && doom_tx_done && now - doom_wait_started >= 5000u * TICK_MS) {
+		if (doom_waiting && doom_tx_done && board_ticks() - doom_wait_started >= 5000u * TICK_MS) {
 			doom_waiting = 0;
 			doom_ready = 1;
 			doom_failed = 1;

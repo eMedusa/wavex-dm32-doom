@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "doom_wad_cache.h"
-#include "doom_serial_proto.h"
 #include "../port.h"
 
 typedef struct {

@@ -21,6 +21,7 @@
 #include "../src/ysf.c"
 #include "../src/ysftx.h"
 int voice_room(void) { return 1; }
+int (*voice_gate)(void) = 0; // standalone test: no channel receive gate
 void voice_out(const int16_t *p) { (void)p; }
 void voice_idle_check(void) {}
 void codec_decode(const uint8_t *bits, int16_t *pcm) { (void)bits; memset(pcm, 0, 320); }

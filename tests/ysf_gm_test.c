@@ -2,6 +2,8 @@
 // Copyright (C) 2026 Manuel - EA7JRS
 // C4FM over the air (symbols, FEC and all): a Yaesu radio's GPS in its DN voice (frames 6 and 7) and in V/D mode 1
 // (frames 3 to 7) reaches ysf.gps_*; and ours, sent with Share GPS, reads back the same
+// Include WaveX's freestanding libc declarations before Apple's fortified string macros.
+#include "../src/mini.h"
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>

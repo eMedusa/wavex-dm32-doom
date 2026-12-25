@@ -87,13 +87,15 @@ static uint32_t doom_wait_offset;
 static uint16_t doom_wait_length;
 static uint8_t doom_reply[DOOM_SERIAL_MAX_PAYLOAD];
 static uint16_t doom_reply_length;
-static int doom_waiting, doom_ready, doom_failed;
+static int doom_waiting, doom_ready, doom_failed, doom_tx_done;
+static uint32_t doom_wait_started;
 
 static void doom_link_reset(void)
 {
 	doom_serial_parser_init(&doom_parser);
 	doom_tx_n = doom_tx_pos = 0;
-	doom_waiting = doom_ready = doom_failed = 0;
+	doom_waiting = doom_ready = doom_failed = doom_tx_done = 0;
+	doom_wait_started = 0;
 	doom_reply_length = 0;
 }
 
@@ -111,6 +113,7 @@ int doom_wad_request(uint8_t wad_id, uint32_t offset, uint16_t length)
 		doom_wait_id, wad_id, offset, length);
 	if (!doom_tx_n) return 0;
 	doom_tx_pos = 0;
+	doom_tx_done = 0;
 	doom_waiting = 1;
 	doom_failed = 0;
 	return 1;
@@ -146,6 +149,7 @@ void port_init(void)
 	irq_set(IRQ_UART0, uart_isr);
 	U_IER(UART0) = 0x05;		// received data, line status
 	irq_enable(IRQ_UART0, 1);
+	doom_link_reset();
 	hotspot_enable(port_mode() == PORT_HOTSPOT);
 }
 
@@ -528,7 +532,16 @@ void port_poll(void)
 				if (!(U_USR(UART0) & 2u)) break;
 				U_THR(UART0) = doom_tx[doom_tx_pos++];
 			}
-			if (doom_tx_pos == doom_tx_n) doom_tx_n = doom_tx_pos = 0;
+			if (doom_tx_pos == doom_tx_n) {
+				doom_tx_n = doom_tx_pos = 0;
+				doom_tx_done = 1;
+				doom_wait_started = board_ticks();
+			}
+		}
+		if (doom_waiting && doom_tx_done && now - doom_wait_started >= 5000u * TICK_MS) {
+			doom_waiting = 0;
+			doom_ready = 1;
+			doom_failed = 1;
 		}
 		for (int c, g = 0; g < 256 && (c = port_getc()) >= 0; g++) {
 			doom_serial_frame_t f;

@@ -25,12 +25,13 @@
 #include "sats.h"
 #include "pcread.h"
 #include "contacts.h"
+#include "doom/doom_serial_proto.h"
 void net_out(const uint8_t *p, int n) { if (port_mode() == PORT_NET) port_write(p, n); }
 
 #define IRQ_UART0 12
 #define U_IER(b)  REG((b) + 0x04)
 #define U_IIR(b)  REG((b) + 0x08)
-const char *const port_names[PORT_N] = { "PC link", "Hotspot", "KISS TNC", "CAT", "NMEA out", "Network" };
+const char *const port_names[PORT_N] = { "PC link", "Hotspot", "KISS TNC", "CAT", "NMEA out", "Network", "Doom data" };
 
 #define RXN 2048
 static uint8_t rx[RXN];
@@ -76,7 +77,67 @@ int port_ptt_masked(void) { rx_watch(); return traffic; }
 // the computer is sending right now (port_write would wait for the line to be quiet first)
 int port_line_busy(void) { rx_watch(); return traffic && board_ticks() - seen_t < 3u * TICK_MS; }
 int port_mode(void) { return saved.x[101] < PORT_N ? saved.x[101] : 0; }
-void port_set_mode(int m) { if (m != port_mode()) net_reset(); saved.x[101] = (uint8_t)m; settings_dirty(); hotspot_enable(m == PORT_HOTSPOT); }
+static doom_serial_parser_t doom_parser;
+static uint8_t doom_tx[DOOM_SERIAL_HEADER_SIZE + 2];
+static unsigned doom_tx_n, doom_tx_pos;
+static uint16_t doom_req_id;
+static uint16_t doom_wait_id;
+static uint8_t doom_wait_wad;
+static uint32_t doom_wait_offset;
+static uint16_t doom_wait_length;
+static uint8_t doom_reply[DOOM_SERIAL_MAX_PAYLOAD];
+static uint16_t doom_reply_length;
+static int doom_waiting, doom_ready, doom_failed;
+
+static void doom_link_reset(void)
+{
+	doom_serial_parser_init(&doom_parser);
+	doom_tx_n = doom_tx_pos = 0;
+	doom_waiting = doom_ready = doom_failed = 0;
+	doom_reply_length = 0;
+}
+
+int doom_wad_request(uint8_t wad_id, uint32_t offset, uint16_t length)
+{
+	if (port_mode() != PORT_DOOM || doom_waiting || doom_ready ||
+	    (wad_id != 1 && wad_id != 2) || !length ||
+	    length > DOOM_SERIAL_MAX_PAYLOAD) return 0;
+	doom_wait_id = ++doom_req_id;
+	if (!doom_wait_id) doom_wait_id = ++doom_req_id;
+	doom_wait_wad = wad_id;
+	doom_wait_offset = offset;
+	doom_wait_length = length;
+	doom_tx_n = doom_serial_request_frame(doom_tx, sizeof doom_tx,
+		doom_wait_id, wad_id, offset, length);
+	if (!doom_tx_n) return 0;
+	doom_tx_pos = 0;
+	doom_waiting = 1;
+	doom_failed = 0;
+	return 1;
+}
+
+/* Returns 0 while pending, -1 on host error, or the received byte count. */
+int doom_wad_take(uint8_t *out, unsigned capacity)
+{
+	if (!doom_ready) return 0;
+	if (doom_failed) { doom_ready = 0; return -1; }
+	if (!out || capacity < doom_reply_length) return -1;
+	for (unsigned i = 0; i < doom_reply_length; i++) out[i] = doom_reply[i];
+	int n = doom_reply_length;
+	doom_reply_length = 0;
+	doom_ready = 0;
+	return n;
+}
+
+void port_set_mode(int m)
+{
+	if (m < 0 || m >= PORT_N) m = PORT_PC;
+	if (m != port_mode()) net_reset();
+	if (m == PORT_DOOM || port_mode() == PORT_DOOM) doom_link_reset();
+	saved.x[101] = (uint8_t)m;
+	settings_dirty();
+	hotspot_enable(m == PORT_HOTSPOT);
+}
 
 void port_init(void)
 {
@@ -458,6 +519,36 @@ void port_poll(void)
 	last = now;
 	int m = port_mode();
 	if (m == PORT_HOTSPOT) { hotspot_poll(); return; }
+	if (m == PORT_DOOM) {
+		/* A request is sent only after the cable has been quiet. UART work is
+		   bounded: at most 16 TX and 256 RX bytes per main-loop pass. */
+		if (doom_tx_pos < doom_tx_n && !traffic &&
+		    board_ticks() - seen_t >= 3u * TICK_MS) {
+			for (int g = 0; g < 16 && doom_tx_pos < doom_tx_n; g++) {
+				if (!(U_USR(UART0) & 2u)) break;
+				U_THR(UART0) = doom_tx[doom_tx_pos++];
+			}
+			if (doom_tx_pos == doom_tx_n) doom_tx_n = doom_tx_pos = 0;
+		}
+		for (int c, g = 0; g < 256 && (c = port_getc()) >= 0; g++) {
+			doom_serial_frame_t f;
+			if (doom_serial_parser_byte(&doom_parser, (uint8_t)c, &f) &&
+			    doom_waiting && f.request_id == doom_wait_id &&
+			    f.wad_id == doom_wait_wad && f.offset == doom_wait_offset) {
+				if (f.type == DOOM_SERIAL_DATA && f.length <= doom_wait_length) {
+					doom_reply_length = f.length;
+					for (unsigned i = 0; i < f.length; i++) doom_reply[i] = f.payload[i];
+					doom_failed = 0;
+				} else {
+					doom_reply_length = 0;
+					doom_failed = 1;
+				}
+				doom_waiting = 0;
+				doom_ready = 1;
+			}
+		}
+		return;
+	}
 	if (m == PORT_NET) {
 		for (int c, g = 0; g < 512 && (c = port_getc()) >= 0; g++) net_byte(c);
 		static uint32_t nl; uint32_t d = (now - nl) / TICK_MS; if (d) { nl += d * TICK_MS; net_poll(d); }

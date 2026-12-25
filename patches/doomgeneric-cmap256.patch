@@ -1,18 +1,15 @@
 diff --git a/third_party/doomgeneric/doomgeneric/i_video.c b/third_party/doomgeneric/doomgeneric/i_video.c
 --- a/third_party/doomgeneric/doomgeneric/i_video.c
 +++ b/third_party/doomgeneric/doomgeneric/i_video.c
-@@ -37,6 +37,7 @@
+@@ -40,1 +40,2 @@
  #include "doomgeneric.h"
 +#include "doom_platform.h"
- 
- #include <stdbool.h>
-@@ -386,6 +387,7 @@
+@@ -388,3 +389,4 @@
  void I_SetPalette (byte* palette)
  {
  	int i;
 +	uint16_t palette565[256];
- 	//col_t* c;
-@@ -408,10 +410,16 @@
+@@ -408,8 +410,12 @@
      for (i=0; i<256; ++i ) {
          colors[i].a = 0;
          colors[i].r = gammatable[usegamma][*palette++];
@@ -26,5 +23,3 @@ diff --git a/third_party/doomgeneric/doomgeneric/i_video.c b/third_party/doomgen
 +    wavex_doom_set_palette(palette565);
 +
  #ifdef CMAP256
- 
-     palette_changed = true;

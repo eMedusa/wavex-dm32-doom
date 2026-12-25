@@ -99,6 +99,8 @@ static void doom_link_reset(void)
 	doom_reply_length = 0;
 }
 
+void doom_wad_cancel(void) { doom_link_reset(); }
+
 int doom_wad_request(uint8_t wad_id, uint32_t offset, uint16_t length)
 {
 	if (port_mode() != PORT_DOOM || doom_waiting || doom_ready ||

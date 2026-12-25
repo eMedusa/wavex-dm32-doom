@@ -23,3 +23,29 @@ diff --git a/third_party/doomgeneric/doomgeneric/i_video.c b/third_party/doomgen
 +    wavex_doom_set_palette(palette565);
 +
  #ifdef CMAP256
+
+diff --git a/third_party/doomgeneric/doomgeneric/i_video.h b/third_party/doomgeneric/doomgeneric/i_video.h
+--- a/third_party/doomgeneric/doomgeneric/i_video.h
++++ b/third_party/doomgeneric/doomgeneric/i_video.h
+@@ -25,8 +25,16 @@
+ // Screen width and height.
+ 
++#ifndef SCREENWIDTH
+ #define SCREENWIDTH  320
++#endif
++#ifndef SCREENHEIGHT
+ #define SCREENHEIGHT 200
++#endif
+ 
+ // Screen width used for "squash" scale functions
+ 
++#ifndef SCREENWIDTH_4_3
+ #define SCREENWIDTH_4_3 256
++#endif
+ 
+ // Screen height used for "stretch" scale functions.
+ 
++#ifndef SCREENHEIGHT_4_3
+ #define SCREENHEIGHT_4_3 240
++#endif
+ 

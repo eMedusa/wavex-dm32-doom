@@ -8,6 +8,7 @@
 static int reqs, ready, reply_len;
 static uint8_t reply[256], req_wad;
 static uint32_t req_offset;
+void doom_wad_cancel(void) { ready = 0; }
 int doom_wad_request(uint8_t wad, uint32_t offset, uint16_t length)
 {
     assert(length == 256);

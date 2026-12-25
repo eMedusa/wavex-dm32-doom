@@ -1,12 +1,12 @@
 # Doom serial WAD transport (prototype)
 
-This document specifies the first host-side transport milestone. It deliberately does **not** change the existing WaveX PC-link protocol or add a firmware cable mode yet.
+This document specifies the host helper and the first firmware cable-mode integration. It does **not** change the existing WaveX PC-link protocol. The `Doom data` cable mode is appended after the six existing modes.
 
 ## Purpose
 
 The DM-32 has no microSD slot available for this port. The host computer therefore serves small random-access reads from a Freedoom WAD over the programming cable. The radio must request data asynchronously; the Doom engine must never wait for a serial response inside a resource read.
 
-The first milestone is only a transport test. It does not make the WAD available to the game yet.
+This milestone provides an asynchronous, single-outstanding WAD read API to firmware code. It is not yet connected to the Doom engine or Games app.
 
 ## Physical link
 
@@ -16,7 +16,7 @@ The first milestone is only a transport test. It does not make the WAD available
 - Host sends a response only after receiving a complete valid request
 - The radio must retain WaveX's existing RX/PTT masking behavior
 
-The existing `port_write()` routine waits for line quiet and can block. It must not be used for streaming chunks from the main loop. Firmware transmission must be incremental, bounded, and nonblocking.
+The existing `port_write()` routine waits for line quiet and can block. It must not be used for streaming chunks from the main loop. Firmware transmission is incremental (up to 16 bytes per main-loop pass), bounded, and nonblocking. RX parsing is limited to 256 bytes per pass. `doom_wad_request()` queues one read; `doom_wad_take()` returns 0 while pending, -1 on host error, or the received byte count when complete.
 
 ## Frame format
 
@@ -71,6 +71,7 @@ Before connecting this to the Doom resource loader, the firmware test must demon
 3. RX parsing and TX progress are bounded per main-loop pass.
 4. No call to `port_write()` is made for WAD payload streaming.
 5. Radio tick, UI tick, PTT handling, and receive processing continue during repeated transfers.
+6. Selecting and leaving Doom data mode does not disturb the other six cable modes.
 6. Sustained throughput and cache hit rate are measured on the actual cable.
 
 Do not assume 115200 baud is fast enough for random texture reads. The measured result determines cache size and prefetch policy.

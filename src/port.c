@@ -26,6 +26,7 @@
 #include "pcread.h"
 #include "contacts.h"
 #include "doom/doom_serial_proto.h"
+#include "doom/doom_wad_cache.h"
 void net_out(const uint8_t *p, int n) { if (port_mode() == PORT_NET) port_write(p, n); }
 
 #define IRQ_UART0 12
@@ -138,7 +139,7 @@ void port_set_mode(int m)
 {
 	if (m < 0 || m >= PORT_N) m = PORT_PC;
 	if (m != port_mode()) net_reset();
-	if (m == PORT_DOOM || port_mode() == PORT_DOOM) doom_link_reset();
+	if (m == PORT_DOOM || port_mode() == PORT_DOOM) doom_wad_cache_reset();
 	saved.x[101] = (uint8_t)m;
 	settings_dirty();
 	hotspot_enable(m == PORT_HOTSPOT);
@@ -151,7 +152,7 @@ void port_init(void)
 	irq_set(IRQ_UART0, uart_isr);
 	U_IER(UART0) = 0x05;		// received data, line status
 	irq_enable(IRQ_UART0, 1);
-	doom_link_reset();
+	doom_wad_cache_reset();
 	hotspot_enable(port_mode() == PORT_HOTSPOT);
 }
 
@@ -562,6 +563,7 @@ void port_poll(void)
 				doom_ready = 1;
 			}
 		}
+		doom_wad_cache_poll();
 		return;
 	}
 	if (m == PORT_NET) {

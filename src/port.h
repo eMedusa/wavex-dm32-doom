@@ -23,6 +23,7 @@ uint32_t port_rx_count(void);
 uint32_t port_frames_ok(void);		// 1.1.2: PC frames taken
 uint32_t port_errors(void);\t\t// bad PC checksums and UART line errors
 /* Asynchronous, single-outstanding WAD read. Requests are serviced by port_poll(). */
+void doom_wad_cancel(void);
 int doom_wad_request(uint8_t wad_id, uint32_t offset, uint16_t length);
 int doom_wad_take(uint8_t *out, unsigned capacity);		// 1.1.2: frames with a bad checksum, and line errors (overrun, framing, break)
 // the boot screen in the data flash: "WXBI", width, height, then RGB565 rows (low byte first)

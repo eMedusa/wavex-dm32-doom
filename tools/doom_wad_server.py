@@ -66,11 +66,17 @@ class FrameParser:
             if self.buffer[4] != VERSION or self.buffer[9] != 0:
                 del self.buffer[0]
                 continue
+            kind = self.buffer[5]
+            wad_id = self.buffer[8]
             length = int.from_bytes(self.buffer[14:16], "little")
-            if length > MAX_PAYLOAD:
+            if (kind not in (REQUEST, DATA, ERROR) or wad_id not in (1, 2)
+                    or length > MAX_PAYLOAD
+                    or (kind in (REQUEST, DATA) and length == 0)
+                    or (kind == ERROR and length != 0)):
                 del self.buffer[0]
                 continue
-            total = HEADER_SIZE + length + 2
+            payload_length = 0 if kind in (REQUEST, ERROR) else length
+            total = HEADER_SIZE + payload_length + 2
             if len(self.buffer) < total:
                 break
             raw = bytes(self.buffer[:total])
@@ -79,11 +85,11 @@ class FrameParser:
                 del self.buffer[0]
                 continue
             frames.append({
-                "type": raw[5],
+                "type": kind,
                 "request_id": int.from_bytes(raw[6:8], "little"),
-                "wad_id": raw[8],
+                "wad_id": wad_id,
                 "offset": int.from_bytes(raw[10:14], "little"),
-                "payload": raw[16:-2],
+                "payload": raw[16:16 + payload_length],
                 "length": length,
             })
             del self.buffer[:total]

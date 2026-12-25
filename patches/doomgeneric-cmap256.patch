@@ -9,7 +9,7 @@ diff --git a/third_party/doomgeneric/doomgeneric/i_video.c b/third_party/doomgen
  {
  	int i;
 +	uint16_t palette565[256];
-@@ -408,8 +410,12 @@
+@@ -408,8 +410,13 @@
      for (i=0; i<256; ++i ) {
          colors[i].a = 0;
          colors[i].r = gammatable[usegamma][*palette++];

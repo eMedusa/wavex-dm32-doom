@@ -548,7 +548,7 @@ void port_poll(void)
 			if (doom_serial_parser_byte(&doom_parser, (uint8_t)c, &f) &&
 			    doom_waiting && f.request_id == doom_wait_id &&
 			    f.wad_id == doom_wait_wad && f.offset == doom_wait_offset) {
-				if (f.type == DOOM_SERIAL_DATA && f.length <= doom_wait_length) {
+				if (f.type == DOOM_SERIAL_DATA && f.length == doom_wait_length) {
 					doom_reply_length = f.length;
 					for (unsigned i = 0; i < f.length; i++) doom_reply[i] = f.payload[i];
 					doom_failed = 0;

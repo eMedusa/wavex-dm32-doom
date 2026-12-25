@@ -6,7 +6,7 @@ This document specifies the host helper and the first firmware cable-mode integr
 
 The DM-32 has no microSD slot available for this port. The host computer therefore serves small random-access reads from a Freedoom WAD over the programming cable. The radio must request data asynchronously; the Doom engine must never wait for a serial response inside a resource read.
 
-This milestone provides an asynchronous, single-outstanding WAD read API to firmware code. It is not yet connected to the Doom engine or Games app.
+This milestone provides an asynchronous, single-outstanding WAD read API plus a four-page (1 KiB) LRU cache. The cache is not yet connected to the Doom engine or Games app.
 
 ## Physical link
 
@@ -16,7 +16,7 @@ This milestone provides an asynchronous, single-outstanding WAD read API to firm
 - Host sends a response only after receiving a complete valid request
 - The radio must retain WaveX's existing RX/PTT masking behavior
 
-The existing `port_write()` routine waits for line quiet and can block. It must not be used for streaming chunks from the main loop. Firmware transmission is incremental (up to 16 bytes per main-loop pass), bounded, and nonblocking. RX parsing is limited to 256 bytes per pass. `doom_wad_request()` queues one read; `doom_wad_take()` returns 0 while pending, -1 on host error, or the received byte count when complete.
+The existing `port_write()` routine waits for line quiet and can block. It must not be used for streaming chunks from the main loop. Firmware transmission is incremental (up to 16 bytes per main-loop pass), bounded, and nonblocking. RX parsing is limited to 256 bytes per pass. `doom_wad_request()` queues one read; `doom_wad_take()` returns 0 while pending, -1 on host error, or the received byte count when complete. `doom_wad_cache_read()` is nonblocking and returns 1 for a cache hit, 0 while a page is being fetched, or -1 for an invalid/unavailable range.
 
 ## Frame format
 
@@ -37,7 +37,7 @@ All multibyte integers are little-endian. A frame is:
 
 CRC parameters: polynomial `0x1021`, initial value `0xFFFF`, no reflection, xor-out `0x0000`. The check value for ASCII `123456789` is `0x29B1`. The CRC is transmitted low byte first.
 
-A request has type `1` and payload length zero. Its length field asks for 1–256 bytes. A successful response has type `2`, the same request ID, WAD selector and offset, and exactly the requested number of payload bytes (except at end-of-file). An error response has type `3` and zero payload. The host must reject unknown versions, types, selectors, nonzero reserved bytes, invalid lengths, out-of-range reads, and bad CRCs.
+A request has type `1` and payload length zero. Its length field asks for 1–256 bytes. A successful response has type `2`, the same request ID, WAD selector and offset, and the requested number of payload bytes (or a shorter nonempty final page at end-of-file). An error response has type `3` and zero payload. The host must reject unknown versions, types, selectors, nonzero reserved bytes, invalid lengths, out-of-range reads, and bad CRCs.
 
 The host does not initiate transfers. This avoids unsolicited traffic and keeps the radio in control of when it can safely receive.
 

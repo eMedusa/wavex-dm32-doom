@@ -7,6 +7,17 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+/* macOS fortify rewrites libc names as function-like macros.  mini.h
+ * declares WaveX's freestanding replacements, so keep those declarations
+ * visible when this test includes ysf.c directly. */
+#undef memset
+#undef memcpy
+#undef memmove
+#undef memcmp
+#undef strlen
+#undef strcpy
+#undef strcmp
+#undef strncpy
 #include "../src/ysf.c"
 #include "../src/ysftx.h"
 int voice_room(void) { return 1; }

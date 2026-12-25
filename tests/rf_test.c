@@ -5,8 +5,14 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdint.h>
-#include <sys/mman.h>
 #include "../src/hw.h"
+
+/* Model the two MMIO locations touched by rf.c without fixed-address mmap. */
+volatile uint32_t rf_test_dac_regs[5];
+static volatile uint32_t rf_test_io_diplex2;
+#undef IO_DIPLEX2
+#define IO_DIPLEX2 rf_test_io_diplex2
+#define RF_TEST 1
 // the pins go to the bus model below instead of the GPIO registers
 static void t_pin_write(int pin, int v);
 static int t_pin_get(int pin);
@@ -91,9 +97,7 @@ static uint16_t id_keep;
 
 int main(void)
 {
-	// the DACs and the IO mux the code touches, at their real addresses
-	if (mmap((void *)0x140F0000, 0x1000, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED, -1, 0) == MAP_FAILED ||
-	    mmap((void *)0x11000000, 0x1000, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED, -1, 0) == MAP_FAILED) { perror("mmap"); return 2; }
+	// rf.c uses the test register storage above instead of target MMIO addresses.
 	(void)id_keep;
 	char d[256];
 	for (int sec = 0; sec < 2; sec++) {

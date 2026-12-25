@@ -22,6 +22,7 @@ static uint32_t failed_base;
 
 void doom_wad_cache_reset(void)
 {
+    doom_wad_cancel();
     for (unsigned i = 0; i < DOOM_WAD_CACHE_SLOTS; i++) pages[i].valid = 0;
     pending = 0;
     pending_slot = -1;
@@ -87,6 +88,7 @@ static int page_request(uint8_t wad, uint32_t base)
 
 int doom_wad_cache_read(uint8_t wad, uint32_t offset, uint8_t *out, unsigned length)
 {
+    doom_wad_cache_poll();
     if ((wad != 1 && wad != 2) || !out || !length || length > DOOM_WAD_CACHE_PAGE ||
         offset > 0xFFFFFFFFu - length) return -1;
 

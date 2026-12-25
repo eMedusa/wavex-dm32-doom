@@ -15,6 +15,8 @@
 #include "../src/mbe/golay.h"		// (the Golay words as the transmitter makes them)
 #include "../src/mbe/mbe2400.h"
 
+/* The air test does not exercise inbox delivery; satisfy D-STAR's optional weak hook. */
+void inbox_add(int type, const char *from, const char *text) { (void)type; (void)from; (void)text; }
 int voice_room(void) { return 1; }
 void voice_idle_check(void) {}
 void voice_out(const int16_t *p) { (void)p; }

@@ -39,6 +39,14 @@ class DoomSerialProtocolTests(unittest.TestCase):
         self.assertEqual(frames[0]["offset"], 512)
         self.assertEqual(frames[0]["type"], server.DATA)
 
+    def test_short_final_page_response_round_trip(self):
+        payload = bytes(range(37))
+        response = server.encode_frame(server.DATA, 11, 2, 0x100, payload)
+        frames = server.FrameParser().feed(response)
+        self.assertEqual(len(frames), 1)
+        self.assertEqual(frames[0]["length"], 37)
+        self.assertEqual(frames[0]["payload"], payload)
+
     def test_bad_crc_is_discarded_and_next_frame_recovers(self):
         good = server.encode_frame(server.REQUEST, 9, 1, 0, b"", requested_length=1)
         bad = bytearray(good)

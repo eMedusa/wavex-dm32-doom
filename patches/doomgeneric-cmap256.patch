@@ -27,7 +27,7 @@ diff --git a/third_party/doomgeneric/doomgeneric/i_video.c b/third_party/doomgen
 diff --git a/third_party/doomgeneric/doomgeneric/i_video.h b/third_party/doomgeneric/doomgeneric/i_video.h
 --- a/third_party/doomgeneric/doomgeneric/i_video.h
 +++ b/third_party/doomgeneric/doomgeneric/i_video.h
-@@ -25,8 +25,16 @@
+@@ -25,12 +25,20 @@
  // Screen width and height.
  
 +#ifndef SCREENWIDTH

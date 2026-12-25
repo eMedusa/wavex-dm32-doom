@@ -49,6 +49,7 @@ void doom_wad_cache_poll(void)
         pages[pending_slot].valid = 0;
     } else {
         cache_page_t *p = &pages[pending_slot];
+        failed = 0;
         p->valid = 1;
         p->wad = pending_wad;
         p->base = pending_base;
@@ -67,6 +68,7 @@ static int page_request(uint8_t wad, uint32_t base)
         failed = 0;
         return -1;
     }
+    failed = 0;
     int slot = -1;
     uint32_t oldest = 0xFFFFFFFFu;
     for (int i = 0; i < (int)DOOM_WAD_CACHE_SLOTS; i++) {

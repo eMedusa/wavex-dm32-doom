@@ -135,11 +135,11 @@ def serve(port_name, wad1, wad2, baud):
                         f = files[wad_id]
                         f.seek(0, 2)
                         size = f.tell()
-                        if offset > size or offset + length > size:
+                        if offset >= size:
                             response = encode_frame(ERROR, request_id, wad_id, offset, b"")
                         else:
                             f.seek(offset)
-                            payload = f.read(length)
+                            payload = f.read(min(length, size - offset))
                             response = encode_frame(DATA, request_id, wad_id, offset, payload)
                     port.write(response)
                     port.flush()

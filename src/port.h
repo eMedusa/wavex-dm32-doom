@@ -21,7 +21,7 @@ void port_write(const uint8_t *p, int n);	// waits for a quiet line, then sends
 void port_kiss_ax25(const uint8_t *frame, int n);	// a heard APRS frame (address field on), KISS mode only
 uint32_t port_rx_count(void);
 uint32_t port_frames_ok(void);		// 1.1.2: PC frames taken
-uint32_t port_errors(void);
+uint32_t port_errors(void);\t\t// bad PC checksums and UART line errors
 /* Asynchronous, single-outstanding WAD read. Requests are serviced by port_poll(). */
 int doom_wad_request(uint8_t wad_id, uint32_t offset, uint16_t length);
 int doom_wad_take(uint8_t *out, unsigned capacity);		// 1.1.2: frames with a bad checksum, and line errors (overrun, framing, break)
